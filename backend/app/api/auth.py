@@ -1,0 +1,68 @@
+from fastapi import APIRouter, Depends, HTTPException, Request, status
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
+from app.core.database import get_db
+from app.core.security import get_password_hash, verify_password, create_access_token
+from app.core.limiter import limiter
+from app.models.usuario import Usuario
+from app.schemas.auth import UserRegister, UserLogin, Token
+
+router = APIRouter(prefix="/auth", tags=["Auth"])
+
+@router.post("/register", status_code=status.HTTP_201_CREATED)
+@limiter.limit("3/minute")
+async def register(request: Request, user_data: UserRegister, db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(Usuario).where(Usuario.email == user_data.email))
+    existing_user = result.scalar_one_or_none()
+    
+    if existing_user:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="El email ya está registrado"
+        )
+    
+    hashed_password = get_password_hash(user_data.password)
+    
+    new_user = Usuario(
+        nombre=user_data.nombre,
+        email=user_data.email,
+        hashed_password=hashed_password,
+        rol="free"
+    )
+    
+    db.add(new_user)
+    await db.commit()
+    await db.refresh(new_user)
+    
+    return {
+        "message": "Usuario registrado exitosamente",
+        "user": {
+            "id": new_user.id,
+            "nombre": new_user.nombre,
+            "email": new_user.email,
+            "rol": new_user.rol
+        }
+    }
+
+@router.post("/login", response_model=Token)
+@limiter.limit("5/minute")
+async def login(request: Request, user_data: UserLogin, db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(Usuario).where(Usuario.email == user_data.email))
+    user = result.scalar_one_or_none()
+    
+    if not user or not verify_password(user_data.password, user.hashed_password):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Credenciales inválidas",
+            headers={"WWW-Authenticate": "Bearer"}
+        )
+    
+    if not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Usuario inactivo"
+        )
+    
+    access_token = create_access_token(data={"sub": user.email, "rol": user.rol})
+    
+    return {"access_token": access_token, "token_type": "bearer"}
