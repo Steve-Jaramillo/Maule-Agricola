@@ -172,35 +172,14 @@ function AuthModal({ isOpen, onClose, onAuthSuccess }: AuthModalProps) {
             </button>
           </form>
 
-          <div className="mt-6 pt-6 border-t border-gray-100">
-            <h3 className="text-sm font-medium text-gray-900 text-center mb-3">
-              Probar con cuenta demo
-            </h3>
-            <div className="bg-green-50 border border-green-200 rounded-xl p-4">
-              <div className="flex flex-col gap-2 mb-3">
-                <div className="flex items-center gap-2 text-sm">
-                  <span className="font-medium text-gray-700">Email:</span>
-                  <code className="bg-white px-2 py-1 rounded text-green-700 font-mono text-xs break-all">
-                    demo@mauleagricola.cl
-                  </code>
-                </div>
-                <div className="flex items-center gap-2 text-sm">
-                  <span className="font-medium text-gray-700">Contraseña:</span>
-                  <code className="bg-white px-2 py-1 rounded text-green-700 font-mono text-xs break-all">
-                    Demo1234!
-                  </code>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={fillDemoCredentials}
-                disabled={loading}
-                className="w-full py-2.5 bg-green-100 text-green-700 font-medium rounded-lg hover:bg-green-200 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {loading ? 'Ingresando como demo...' : 'Entrar como demo'}
-              </button>
-            </div>
-          </div>
+          <button
+            type="button"
+            onClick={fillDemoCredentials}
+            disabled={loading}
+            className="mt-4 w-full py-2.5 border-2 border-green-600 text-green-700 font-medium rounded-xl hover:bg-green-50 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {loading ? 'Ingresando como demo...' : 'Entrar como demo'}
+          </button>
         </div>
       </div>
     </div>
