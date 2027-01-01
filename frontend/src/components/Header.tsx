@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import AuthModal from './AuthModal';
 
@@ -25,6 +26,7 @@ function Header() {
   const [user, setUser] = useState<UserPayload | null>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const token = localStorage.getItem('access_token');
@@ -67,6 +69,7 @@ function Header() {
     setUser(null);
     setIsMenuOpen(false);
     toast.success('Sesión cerrada.');
+    navigate('/');
   };
 
   useEffect(() => {

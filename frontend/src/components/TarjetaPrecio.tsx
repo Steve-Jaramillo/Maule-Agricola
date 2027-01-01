@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import HistorialPremium from './HistorialPremium';
+import { useNavigate } from 'react-router-dom';
 
 interface TarjetaPrecioProps {
   producto: string;
@@ -12,7 +12,7 @@ interface TarjetaPrecioProps {
 
 function TarjetaPrecio({ producto, variedad, calidad, unidad, precio_promedio, fecha }: TarjetaPrecioProps) {
   const [showPremiumAlert, setShowPremiumAlert] = useState(false);
-  const [showHistory, setShowHistory] = useState(false);
+  const navigate = useNavigate();
 
   const formatearPrecio = (precio: number): string => {
     return new Intl.NumberFormat('es-CL', {
@@ -37,12 +37,8 @@ function TarjetaPrecio({ producto, variedad, calidad, unidad, precio_promedio, f
     if (!token) {
       window.dispatchEvent(new CustomEvent('open-auth-modal'));
     } else {
-      setShowHistory(true);
+      navigate(`/historial/${encodeURIComponent(producto)}`);
     }
-  };
-
-  const handleCloseHistory = () => {
-    setShowHistory(false);
   };
 
   return (
@@ -76,28 +72,6 @@ function TarjetaPrecio({ producto, variedad, calidad, unidad, precio_promedio, f
         </svg>
         Ver historial completo (Premium)
       </button>
-
-      {showHistory && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" onClick={handleCloseHistory}>
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-3xl max-h-[90vh] overflow-hidden" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between p-4 border-b border-gray-100 sticky top-0 bg-white z-10">
-              <h3 className="text-lg font-semibold text-gray-900">Historial: {producto}</h3>
-              <button
-                onClick={handleCloseHistory}
-                className="p-2 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100 transition-colors"
-                aria-label="Cerrar"
-              >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
-            <div className="p-4 overflow-y-auto max-h-[calc(90vh-60px)]">
-              <HistorialPremium producto={producto} onClose={handleCloseHistory} />
-            </div>
-          </div>
-        </div>
-      )}
 
       {showPremiumAlert && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" onClick={() => setShowPremiumAlert(false)}>
