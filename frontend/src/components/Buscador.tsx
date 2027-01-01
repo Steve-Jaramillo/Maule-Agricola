@@ -82,7 +82,7 @@ function Buscador({ onSearch, query, setQuery, loading }: BuscadorProps) {
 
   return (
     <section className="py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-3xl mx-auto">
+      <div className="max-w-2xl mx-auto">
         <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 text-center mb-8">
           Encuentra los mejores precios del mercado
         </h2>
@@ -97,7 +97,7 @@ function Buscador({ onSearch, query, setQuery, loading }: BuscadorProps) {
                 onKeyDown={handleKeyDown}
                 onFocus={() => query.trim().length > 0 && sugerencias.length > 0 && setShowSugerencias(true)}
                 placeholder="¿Qué producto buscas hoy?"
-                className="flex-1 px-6 py-4 text-lg border-2 border-gray-200 rounded-xl focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all placeholder-gray-400 disabled:bg-gray-50"
+                className="flex-1 w-full px-6 py-4 text-lg border-2 border-gray-200 rounded-xl focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all placeholder-gray-400 disabled:bg-gray-50"
                 disabled={loading}
                 autoComplete="off"
               />
