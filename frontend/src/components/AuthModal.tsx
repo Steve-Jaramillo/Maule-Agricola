@@ -3,8 +3,6 @@ import { api } from '../services/api';
 import axios, { AxiosError } from 'axios';
 import toast from 'react-hot-toast';
 
-type AuthMode = 'login' | 'register';
-
 interface AuthModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -12,13 +10,10 @@ interface AuthModalProps {
 }
 
 function AuthModal({ isOpen, onClose, onAuthSuccess }: AuthModalProps) {
-  const [mode, setMode] = useState<AuthMode>('login');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
 
   const [formData, setFormData] = useState({
-    nombre: '',
     email: '',
     password: '',
   });
@@ -28,31 +23,20 @@ function AuthModal({ isOpen, onClose, onAuthSuccess }: AuthModalProps) {
     setError(null);
   };
 
-  const handleSubmit = async (e: FormEvent) => {
+  const handleLogin = async (e: FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError(null);
 
     try {
-      if (mode === 'login') {
-        const response = await api.post('/auth/login', {
-          email: formData.email,
-          password: formData.password,
-        });
-        localStorage.setItem('access_token', response.data.access_token);
-        toast.success('Sesión iniciada.');
-        onAuthSuccess();
-        onClose();
-      } else {
-        await api.post('/auth/register', {
-          nombre: formData.nombre,
-          email: formData.email,
-          password: formData.password,
-        });
-        toast.success('Cuenta creada. Ahora inicia sesión.');
-        setMode('login');
-        setFormData({ nombre: '', email: '', password: '' });
-      }
+      const response = await api.post('/auth/login', {
+        email: formData.email,
+        password: formData.password,
+      });
+      localStorage.setItem('access_token', response.data.access_token);
+      toast.success('Sesión iniciada.');
+      onAuthSuccess();
+      onClose();
     } catch (err: unknown) {
       if (axios.isAxiosError(err)) {
         const axiosError = err as AxiosError<{ detail?: string }>;
@@ -75,10 +59,28 @@ function AuthModal({ isOpen, onClose, onAuthSuccess }: AuthModalProps) {
     }
   };
 
-  const toggleMode = () => {
-    setMode(prev => prev === 'login' ? 'register' : 'login');
+  const fillDemoCredentials = () => {
+    setFormData({
+      email: 'demo@mauleagricola.cl',
+      password: 'Demo1234!',
+    });
     setError(null);
-    setSuccess(null);
+    // Create a minimal FormEvent-like object for the handler
+    const submitEvent = {
+      preventDefault: () => {},
+      stopPropagation: () => {},
+      currentTarget: null,
+      target: null,
+      type: 'submit',
+      bubbles: true,
+      cancelable: true,
+      defaultPrevented: false,
+      isDefaultPrevented: () => false,
+      isPropagationStopped: () => false,
+      nativeEvent: new Event('submit'),
+      persist: () => {},
+    } as unknown as FormEvent<HTMLFormElement>;
+    handleLogin(submitEvent);
   };
 
   if (!isOpen) return null;
@@ -105,33 +107,8 @@ function AuthModal({ isOpen, onClose, onAuthSuccess }: AuthModalProps) {
 
           <div className="mb-6">
             <h2 className="text-2xl font-bold text-gray-900 text-center">
-              {mode === 'login' ? 'Iniciar Sesión' : 'Crear Cuenta'}
-            </h2>
-          </div>
-
-          <div className="flex gap-2 mb-6">
-            <button
-              type="button"
-              onClick={toggleMode}
-              className={`flex-1 py-2 rounded-lg text-sm font-medium transition-colors ${
-                mode === 'login'
-                  ? 'bg-green-600 text-white'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
-            >
               Iniciar Sesión
-            </button>
-            <button
-              type="button"
-              onClick={toggleMode}
-              className={`flex-1 py-2 rounded-lg text-sm font-medium transition-colors ${
-                mode === 'register'
-                  ? 'bg-green-600 text-white'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
-            >
-              Registrarse
-            </button>
+            </h2>
           </div>
 
           {error && (
@@ -140,32 +117,7 @@ function AuthModal({ isOpen, onClose, onAuthSuccess }: AuthModalProps) {
             </div>
           )}
 
-          {success && (
-            <div className="mb-4 p-3 bg-green-50 border border-green-200 text-green-700 rounded-lg text-sm" role="alert">
-              {success}
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {mode === 'register' && (
-              <div>
-                <label htmlFor="nombre" className="block text-sm font-medium text-gray-700 mb-1">
-                  Nombre
-                </label>
-                <input
-                  type="text"
-                  id="nombre"
-                  name="nombre"
-                  value={formData.nombre}
-                  onChange={handleChange}
-                  required
-                  className="w-full px-4 py-3 border border-gray-300 rounded-xl bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                  placeholder="Tu nombre"
-                  disabled={loading}
-                />
-              </div>
-            )}
-
+          <form onSubmit={handleLogin} className="space-y-4">
             <div>
               <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
                 Email
@@ -199,11 +151,6 @@ function AuthModal({ isOpen, onClose, onAuthSuccess }: AuthModalProps) {
                 placeholder="Mínimo 10 caracteres"
                 disabled={loading}
               />
-              {mode === 'register' && (
-                <p className="mt-1 text-xs text-gray-500">
-                  Mínimo 10 caracteres, una mayúscula, una minúscula, un número y un carácter especial (!@#$%^&*)
-                </p>
-              )}
             </div>
 
             <button
@@ -217,13 +164,43 @@ function AuthModal({ isOpen, onClose, onAuthSuccess }: AuthModalProps) {
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                   </svg>
-                  {mode === 'login' ? 'Ingresando...' : 'Registrando...'}
+                  Ingresando...
                 </span>
               ) : (
-                mode === 'login' ? 'Iniciar Sesión' : 'Crear Cuenta'
+                'Iniciar Sesión'
               )}
             </button>
           </form>
+
+          <div className="mt-6 pt-6 border-t border-gray-100">
+            <h3 className="text-sm font-medium text-gray-900 text-center mb-3">
+              Probar con cuenta demo
+            </h3>
+            <div className="bg-green-50 border border-green-200 rounded-xl p-4">
+              <div className="flex flex-col gap-2 mb-3">
+                <div className="flex items-center gap-2 text-sm">
+                  <span className="font-medium text-gray-700">Email:</span>
+                  <code className="bg-white px-2 py-1 rounded text-green-700 font-mono text-xs break-all">
+                    demo@mauleagricola.cl
+                  </code>
+                </div>
+                <div className="flex items-center gap-2 text-sm">
+                  <span className="font-medium text-gray-700">Contraseña:</span>
+                  <code className="bg-white px-2 py-1 rounded text-green-700 font-mono text-xs break-all">
+                    Demo1234!
+                  </code>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={fillDemoCredentials}
+                disabled={loading}
+                className="w-full py-2.5 bg-green-100 text-green-700 font-medium rounded-lg hover:bg-green-200 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {loading ? 'Ingresando como demo...' : 'Entrar como demo'}
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
