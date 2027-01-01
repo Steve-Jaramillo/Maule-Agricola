@@ -1,4 +1,4 @@
-import { useState, FormEvent } from 'react';
+import { useState } from 'react';
 import { toast } from 'react-hot-toast';
 import Header from './components/Header';
 import Buscador from './components/Buscador';
@@ -21,15 +21,14 @@ function App() {
   const [resultados, setResultados] = useState<Precio[]>([]);
   const [loading, setLoading] = useState(false);
 
-  const handleSearch = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!query.trim()) return;
+  const handleSearch = async (termino: string) => {
+    if (!termino.trim()) return;
 
     setLoading(true);
 
     try {
       const response = await api.get<Precio[]>('/precios/buscar', {
-        params: { q: query.trim() },
+        params: { q: termino.trim() },
       });
       setResultados(response.data);
     } catch (err) {

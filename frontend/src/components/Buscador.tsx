@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, FormEvent, KeyboardEvent } from 'react';
 import { api } from '../services/api';
 
 interface BuscadorProps {
-  onSearch: (e: FormEvent) => void;
+  onSearch: (termino: string) => void;
   query: string;
   setQuery: (value: string) => void;
   loading: boolean;
@@ -65,19 +65,25 @@ function Buscador({ onSearch, query, setQuery, loading }: BuscadorProps) {
     setQuery(value);
   };
 
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    onSearch(query);
+  };
+
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter' && !showSugerencias) {
-      onSearch(e as unknown as FormEvent);
+      e.preventDefault();
+      onSearch(query);
     }
     if (e.key === 'Escape') {
       setShowSugerencias(false);
     }
   };
 
-  const handleSuggestionClick = (sugerencia: string, e: FormEvent) => {
+  const handleSuggestionClick = (sugerencia: string) => {
     setQuery(sugerencia);
     setShowSugerencias(false);
-    onSearch(e);
+    onSearch(sugerencia);
   };
 
   return (
@@ -87,7 +93,7 @@ function Buscador({ onSearch, query, setQuery, loading }: BuscadorProps) {
           Encuentra los mejores precios del mercado
         </h2>
         <div className="relative">
-          <form onSubmit={onSearch} className="flex flex-col sm:flex-row gap-3">
+          <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
               <input
                 ref={inputRef}
@@ -111,7 +117,7 @@ function Buscador({ onSearch, query, setQuery, loading }: BuscadorProps) {
                       <li key={sugerencia}>
                         <button
                           type="button"
-                          onClick={(e) => handleSuggestionClick(sugerencia, e as unknown as FormEvent)}
+                          onClick={() => handleSuggestionClick(sugerencia)}
                           className="w-full px-6 py-3 text-left text-gray-700 hover:bg-green-50 hover:text-green-800 transition-colors focus:outline-none focus:bg-green-50"
                         >
                           {sugerencia}
